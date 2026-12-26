@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مذكرة يومية</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f7a4a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Daily betting predictions memo for phone and tablet. Pick a date, see 50 table tiles, open one and fill team 1, team 2, odds and bet type. Arabic right-to-left, green and white, saves automatically, exports to copy. Also called a bets notebook or match tracker.">
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#1f2a22;--mut:#7a857d;--g:#1f7a4a;--gs:#e3f2e9;--line:#dfe6e0}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d2620;--ink:#eaf1ec;--mut:#8d9a91;--g:#4ec283;--gs:#223a2b;--line:#2c3a30}}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{padding:14px;max-width:900px;margin:auto}
+h1{font-size:24px}.sub{color:var(--mut);font-size:13px;margin:4px 0 12px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.bar input[type=date]{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.cnt{font-size:14px;color:var(--mut);margin:6px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:right;color:var(--ink);font:inherit;min-height:86px;min-width:0}
+.tile b{color:var(--g);font-size:22px;display:block}
+.tile .nm{font-size:14px;margin-top:2px}.tile .mt,.tile .od{font-size:12px;color:var(--mut);margin-top:2px}
+.tile .nm,.tile .mt,.tile .od{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.has{border:2px solid var(--g)}
+.tile.em .nm{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.card input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.hide{display:none}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.top b{flex:1;text-align:center;font-size:17px}
+.st{font-size:12px;color:var(--mut)}
+#exb{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5);padding:16px}
+#exb>div{background:var(--card);border-radius:14px;padding:12px;max-width:600px;margin:auto}
+#exa{width:100%;height:200px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;direction:ltr;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div id="home">
+  <div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><h1>مذكرة الرهانات اليومية</h1><div class="sub">جاهز. يُحفظ كل ما تكتبه تلقائياً. <span id="sv"></span></div></div><button class="btn" id="nmb">🏷 الأسماء</button><button class="btn p" id="ex">📤 تصدير</button></div>
+  <div class="bar"><button class="btn" id="prev">→ السابق</button><input type="date" id="dt"><button class="btn" id="next">التالي ←</button><button class="btn" id="tod">اليوم</button></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="grid" id="grid"></div>
+ </div>
+ <div id="view" class="hide">
+  <div class="top"><button class="btn" id="back">→ الجداول</button><b id="vt"></b><button class="btn" id="nx">الجدول التالي ←</button></div>
+  <div class="card">
+   <label for="fn">اسم الجدول</label><input id="fn">
+   <label for="fa">الفريق الأول</label><input id="fa">
+   <label for="fb">الفريق الثاني</label><input id="fb">
+   <label for="fo">المعامل</label><input id="fo" inputmode="decimal">
+   <label for="ft">نوع الرهان</label><input id="ft" list="types">
+   <button class="btn" id="clr" style="width:100%;margin-top:14px">✕ مسح</button>
+  </div>
+ </div>
+</div>
+<datalist id="types"><option>1</option><option>X</option><option>2</option><option>1X</option><option>X2</option><option>12</option><option>Over 1.5</option><option>Over 2.5</option><option>Under 2.5</option><option>Under 3.5</option><option>BTTS Yes</option><option>BTTS No</option></datalist>
+<div id="nmm" class="hide" style="position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5);padding:16px"><div style="background:var(--card);border-radius:14px;padding:12px;max-width:600px;margin:auto">
+ <div class="top"><b style="text-align:right">استيراد أسماء الجداول من البرنامج</b><button class="btn" id="nmc">✕</button></div>
+ <div class="st" style="margin-bottom:6px">في ALI PRO: «الرهانات» ← «📋 نسخ أسماء الجداول» ثم الصق النص هنا.</div>
+ <textarea id="nma" style="width:100%;height:160px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;direction:ltr"></textarea>
+ <button class="btn p" id="nms" style="width:100%;margin-top:8px">حفظ الأسماء</button><div class="st" id="nmx" style="margin-top:6px"></div></div></div>
+<div id="exb" class="hide"><div>
+ <div class="top"><b style="text-align:right">تصدير التوقعات للبرنامج</b><button class="btn" id="exc">✕</button></div>
+ <div class="top"><button class="btn p" id="ex1" style="flex:1">نسخ هذا اليوم</button><button class="btn p" id="ex2" style="flex:1">نسخ كل الأيام</button></div>
+ <div class="top"><button class="btn" id="wa1" style="flex:1;background:#25d366;color:#fff;border-color:#25d366">📲 واتساب: هذا اليوم</button><button class="btn" id="wa2" style="flex:1;background:#25d366;color:#fff;border-color:#25d366">📲 واتساب: كل الأيام</button></div>
+ <textarea id="exa" readonly></textarea><div class="st" id="exm" style="margin-top:6px">اختر ما تريد نسخه ثم الصقه في البرنامج.</div>
+</div></div>
+<script>
+var N=60,DEF=['Favorite','prima','Melti','Tifa','Peak','Prodact','Single Prodact','Stake','Single Stake','Betbook','Hugo','Hille','Sway','Joyt','Etille','99tip','bonnes 1','bonnes 2','bonnes 3'];
+var names={},days={},cur=0,date='',db=null,days_c=null,meta_c=null,tm={},LS='memo-yawmiya-v2';
+function $(i){return document.getElementById(i)}
+function nmOf(i){return names[i]||(i<=DEF.length?DEF[i-1]:'جدول '+i)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function shift(s,k){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return iso(d)}
+try{var s=JSON.parse(localStorage.getItem(LS)||'null');if(s){names=s.names||{};days=s.days||{}}}catch(e){}
+date=iso(new Date());
+function rowsOf(d){return days[d]||(days[d]={})}
+function persist(d){
+ try{localStorage.setItem(LS,JSON.stringify({names:names,days:days}))}catch(e){}
+ $('sv').textContent='✓';
+ if(d&&days_c){clearTimeout(tm[d]);tm[d]=setTimeout(function(){delete tm[d];days_c.doc(d).set({rows:days[d]||{}}).catch(function(){})},700)}
+}
+function persistNames(){persist();if(meta_c){clearTimeout(tm._n);tm._n=setTimeout(function(){delete tm._n;meta_c.doc('names').set({names:names}).catch(function(){})},700)}}
+function filled(r){return r&&(r.a||r.b)}
+function home(){
+ $('dt').value=date;var R=rowsOf(date),g=$('grid'),c=0;g.innerHTML='';
+ for(var i=1;i<=N;i++){(function(i){
+  var r=R[i],b=document.createElement('button'),h=filled(r);if(h)c++;
+  b.className='tile'+(h?' has':'');
+  b.innerHTML='<b>'+i+'</b><div class="nm"></div><div class="mt"></div><div class="od"></div>';
+  b.children[1].textContent=nmOf(i);
+  if(h){b.children[2].textContent=(r.a||'')+' × '+(r.b||'');b.children[3].textContent=[r.t,r.o].filter(Boolean).join(' · ')}
+  else{b.children[2].textContent='فارغ';b.className+=' em'}
+  b.onclick=function(){open(i)};g.appendChild(b)})(i)}
+ $('cnt').textContent='مباريات هذا اليوم: '+c+' من '+N;
+}
+function open(i){
+ cur=i;$('home').classList.add('hide');$('view').classList.remove('hide');
+ $('vt').textContent='جدول '+i+' — '+date.split('-').reverse().join('-');
+ var r=rowsOf(date)[i]||{};$('fn').value=nmOf(i);$('fa').value=r.a||'';$('fb').value=r.b||'';$('fo').value=r.o||'';$('ft').value=r.t||'';scrollTo(0,0);
+}
+function rd(){var R=rowsOf(date);return R[cur]||(R[cur]={})}
+[['fa','a'],['fb','b'],['fo','o'],['ft','t']].forEach(function(p){$(p[0]).oninput=function(){rd()[p[1]]=$(p[0]).value;persist(date)}});
+$('fn').oninput=function(){names[cur]=$('fn').value;persistNames()};
+$('clr').onclick=function(){delete rowsOf(date)[cur];['fa','fb','fo','ft'].forEach(function(x){$(x).value=''});persist(date)};
+$('back').onclick=function(){$('view').classList.add('hide');$('home').classList.remove('hide');home()};
+$('nx').onclick=function(){open(cur%N+1)};
+$('prev').onclick=function(){date=shift(date,-1);home()};
+$('next').onclick=function(){date=shift(date,1);home()};
+$('tod').onclick=function(){date=iso(new Date());home()};
+$('dt').onchange=function(){if($('dt').value){date=$('dt').value;home()}};
+function pack(all){var T={};Object.keys(days).sort().forEach(function(d){if(!all&&d!==date)return;var R=days[d];Object.keys(R).forEach(function(k){var r=R[k];if(!filled(r))return;(T[k]=T[k]||{table:+k,name:nmOf(+k),rows:[]}).rows.push({date:d,a:r.a||'',b:r.b||'',odds:r.o||'',type:r.t||''})})});
+ return JSON.stringify({app:'memo-yawmiya',v:1,tables:Object.keys(T).map(Number).sort(function(a,b){return a-b}).map(function(k){return T[k]})})}
+function ex(all){var t=pack(all),a=$('exa');a.value=t;a.focus();a.select();
+ try{navigator.clipboard.writeText(t).then(function(){$('exm').textContent='✓ تم النسخ'},function(){$('exm').textContent='حدّد النص يدوياً وانسخه'})}catch(e){$('exm').textContent='حدّد النص يدوياً وانسخه'}}
+function wa(all){var t=pack(all);$('exa').value=t;
+ if(navigator.share){navigator.share({text:t}).catch(function(){})}
+ else{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
+$('wa1').onclick=function(){wa(false)};$('wa2').onclick=function(){wa(true)};
+$('nmb').onclick=function(){$('nmm').classList.remove('hide');$('nma').value='';$('nmx').textContent=''};
+$('nmc').onclick=function(){$('nmm').classList.add('hide')};
+$('nms').onclick=function(){var d;try{d=JSON.parse($('nma').value.trim())}catch(e){$('nmx').textContent='النص غير صالح';return}
+ if(!d||d.app!=='ali-titles'||!d.titles){$('nmx').textContent='هذا ليس نص أسماء من البرنامج';return}
+ var c=0;Object.keys(d.titles).forEach(function(k){var i=parseInt(k,10);if(i>=1&&i<=N&&String(d.titles[k]).trim()){names[i]=String(d.titles[k]).trim();c++}});
+ persistNames();home();$('nmx').textContent='✓ تم حفظ '+c+' اسماً';setTimeout(function(){$('nmm').classList.add('hide')},900)};
+$('ex').onclick=function(){$('exb').classList.remove('hide');$('exa').value=''};
+$('exc').onclick=function(){$('exb').classList.add('hide')};
+$('ex1').onclick=function(){ex(false)};$('ex2').onclick=function(){ex(true)};
+home();
+(async function(){
+ try{db=await claude.use('db')}catch(e){}
+ if(!db)return;
+ days_c=db.collection('days');meta_c=db.collection('meta');
+ var to=setTimeout(function(){days_c=null;meta_c=null},10000);
+ function active(){var e=document.activeElement;return e&&e.tagName==='INPUT'}
+ meta_c.onSnapshot(function(sn){clearTimeout(to);sn.docs.forEach(function(d){if(d.id==='names'&&!tm._n){names=(d.data()||{}).names||{}}});persist();if(!active()&&!$('home').classList.contains('hide'))home()},function(){});
+ days_c.onSnapshot(function(sn){
+  clearTimeout(to);
+  if(sn.metadata&&sn.metadata.fromCache&&!sn.docs.length)return;
+  sn.docs.forEach(function(d){if(!tm[d.id]){var v=d.data()||{};days[d.id]=JSON.parse(JSON.stringify(v.rows||{}))}});
+  persist();if(!active()&&!$('home').classList.contains('hide'))home();
+ },function(){});
+})();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
