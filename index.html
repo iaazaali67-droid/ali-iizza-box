@@ -45,6 +45,15 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 #ac{position:fixed;z-index:50;display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-height:300px;overflow:auto;direction:ltr}
 #ac div{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px;font-weight:600;border-bottom:1px solid var(--line);cursor:pointer}
 #ac .bdg{position:static;transform:none;visibility:visible;flex:none;width:32px;height:32px}
+#bs{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);padding:10px}
+#bs>div{background:var(--card);border-radius:14px;padding:12px;max-width:640px;margin:auto;max-height:94vh;overflow:auto}
+#bs .mk{display:block;width:100%;text-align:left;direction:ltr;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:13px 8px}
+#bs .og{display:grid;gap:8px;margin-bottom:8px;direction:ltr}
+#bs .ob{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:13px 4px;font:inherit;font-size:17px;font-weight:700}
+#bs .ob.on{background:var(--g);color:#fff;border-color:var(--g)}
+#bs .bsq,#bs .cin{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;direction:ltr;margin-bottom:8px}
+#bs .bsr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;direction:ltr}
+#bs .bsr button{border:1px solid var(--g);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;font-weight:700}
 </style>
 </head>
 <body>
@@ -62,7 +71,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
    <label for="fa">الفريق الأول</label><div class="tw"><span class="bdg" id="bga"></span><input id="fa" autocomplete="off"></div>
    <label for="fb">الفريق الثاني</label><div class="tw"><span class="bdg" id="bgb"></span><input id="fb" autocomplete="off"></div>
    <label for="fo">المعامل</label><input id="fo" inputmode="decimal">
-   <label for="ft">نوع الرهان</label><input id="ft" list="types">
+   <label for="ft">نوع الرهان</label><input id="ft" readonly placeholder="اضغط لاختيار نوع الرهان" autocomplete="off" style="cursor:pointer">
    <button class="btn" id="clr" style="width:100%;margin-top:14px">✕ مسح</button>
   </div>
  </div>
@@ -80,6 +89,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
  <textarea id="exa" readonly></textarea><div class="st" id="exm" style="margin-top:6px">اختر ما تريد نسخه ثم الصقه في البرنامج.</div>
 </div></div>
 <div id="ac"></div>
+<div id="bs" class="hide"><div><div class="top"><button class="btn" id="bsBackBtn">→</button><b id="bsTitle"></b><button class="btn" id="bsX">✕</button></div><div id="bsBody"></div></div></div>
 <script src="teams.js" async onload="window.__tl&&__tl()"></script>
 <script>
 var N=60,DEF=['Favorite','prima','Melti','Tifa','Peak','Prodact','Single Prodact','Stake','Single Stake','Betbook','Hugo','Hille','Sway','Joyt','Etille','99tip','bonnes 1','bonnes 2','bonnes 3'];
@@ -160,6 +170,46 @@ function acShow(inp){acIn=inp;var items=acFind(inp.value);acEl.innerHTML='';if(!
  var r=inp.getBoundingClientRect();acEl.style.display='block';acEl.style.left=Math.max(4,r.left)+'px';acEl.style.width=Math.min(r.width,innerWidth-8)+'px';
  var below=innerHeight-r.bottom;acEl.style.top=(below>acEl.offsetHeight+10?r.bottom+2:Math.max(4,r.top-acEl.offsetHeight-2))+'px'}
 ['fa','fb'].forEach(function(id){var e=$(id);e.addEventListener('input',function(){paintBoth();acShow(e)});e.addEventListener('focus',function(){if(e.value.trim())acShow(e)});e.addEventListener('blur',function(){setTimeout(acHide,150)})});
+  function rng(a,b,st){ var r=[]; for(var x=a;x<=b+1e-9;x+=st) r.push(Math.round(x*10)/10); return r; }
+  var LN=rng(0.5,7.5,0.5), LN3=rng(0.5,6.5,0.5);
+  var MARKETS=[
+    {n:'1X2', cols:3, rows:[['1','X','2']]},
+    {n:'Double Chance', cols:3, rows:[['1X','12','X2']]},
+    {n:'Both Teams To Score', cols:2, rows:[['Yes','No']]},
+    {n:'Total', cols:2, rows:LN.map(function(x){return ['Over ('+x+')','Under ('+x+')'];})},
+    {n:'Handicap', cols:2, rows:rng(-3.5,3.5,0.5).map(function(h){return ['1 ('+h+')','2 ('+(h===0?0:-h)+')'];})},
+    {n:'Total 1', cols:2, rows:LN3.map(function(x){return ['('+x+') Over','('+x+') Under'];})},
+    {n:'Total 2', cols:2, rows:LN3.map(function(x){return ['('+x+') Over','('+x+') Under'];})},
+    {n:'Team 1 To Win At Least One Half', cols:2, rows:[['Yes','No']]},
+    {n:'Team 2 To Win At Least One Half', cols:2, rows:[['Yes','No']]},
+    {n:'1X2 (2UP)', cols:3, rows:[['1','X','2']]},
+    {n:'1X2 + Each Team To Score', cols:2, rows:[['1 + Yes','2 + Yes'],['X + Yes','1 + No'],['2 + No']]}
+  ];
+
+var bsCb=null,bsCur='';
+function bsClose(){$('bs').classList.add('hide');bsCb=null}
+function bsPick(v){var f=bsCb;bsClose();if(f)f(v)}
+function bsMarkets(){
+ $('bsTitle').textContent='اختر نوع الرهان';$('bsBackBtn').style.visibility='hidden';var b=$('bsBody');b.innerHTML='';
+ var qi=document.createElement('input');qi.className='bsq';qi.placeholder='اكتب النوع مباشرة… مثل X1 أو 2.5';qi.autocomplete='off';var qr=document.createElement('div');qr.className='bsr';
+ function cands(){var out=[],seen={};function add(v){if(!seen[v]){seen[v]=1;out.push(v)}}MARKETS.forEach(function(m){m.rows.forEach(function(row){row.forEach(function(o){add(m.n+': '+o)})})});return out}
+ qi.oninput=function(){var q=qi.value.trim().toLowerCase();qr.innerHTML='';if(!q)return;var q2=q.length===2?q.charAt(1)+q.charAt(0):q;
+  var res=cands().map(function(v){var l=v.toLowerCase(),o=l.indexOf(': ')>-1?l.slice(l.indexOf(': ')+2):l,sc=(o===q||l===q)?0:(o===q2?1:(o.indexOf(q)===0?1:(l.indexOf(q)>-1?2:9)));return{v:v,sc:sc}}).filter(function(x){return x.sc<9}).sort(function(a,b){return a.sc-b.sc||a.v.length-b.v.length}).slice(0,12);
+  res.forEach(function(x){var bt=document.createElement('button');bt.type='button';bt.textContent=x.v;bt.onclick=function(){bsPick(x.v)};qr.appendChild(bt)});qi._first=res[0]&&res[0].v};
+ qi.onkeydown=function(e){if(e.key==='Enter'&&qi._first){e.preventDefault();bsPick(qi._first)}};
+ b.appendChild(qi);b.appendChild(qr);
+ var rec=[],seen={};Object.keys(days).sort().reverse().forEach(function(d){var R=days[d];Object.keys(R).forEach(function(k){var t=(R[k].t||'').trim();if(t&&!seen[t]&&rec.length<8){seen[t]=1;rec.push(t)}})});
+ if(rec.length){var fr=document.createElement('div');fr.className='bsr';rec.forEach(function(v){var bt=document.createElement('button');bt.type='button';bt.textContent='🕘 '+v;bt.onclick=function(){bsPick(v)};fr.appendChild(bt)});b.appendChild(fr)}
+ MARKETS.forEach(function(m){var x=document.createElement('button');x.className='mk';x.type='button';x.textContent=m.n;x.onclick=function(){bsOptions(m)};b.appendChild(x)});
+ var ci=document.createElement('input');ci.className='cin';ci.placeholder='نوع آخر (اكتبه بنفسك) ثم Enter…';ci.style.marginTop='10px';ci.onkeydown=function(e){if(e.key==='Enter'&&ci.value.trim())bsPick(ci.value.trim())};b.appendChild(ci);
+ var ab=document.createElement('button');ab.className='btn p';ab.type='button';ab.textContent='إضافة';ab.style.width='100%';ab.onclick=function(){if(ci.value.trim())bsPick(ci.value.trim())};b.appendChild(ab);
+ if(bsCur){var cl=document.createElement('button');cl.className='btn';cl.type='button';cl.style.cssText='width:100%;margin-top:10px';cl.textContent='مسح الاختيار';cl.onclick=function(){bsPick('')};b.appendChild(cl)}}
+function bsOptions(m){$('bsTitle').textContent=m.n;$('bsBackBtn').style.visibility='visible';var b=$('bsBody');b.innerHTML='';
+ m.rows.forEach(function(row){var g=document.createElement('div');g.className='og';g.style.gridTemplateColumns='repeat('+m.cols+',1fr)';
+  row.forEach(function(o){var val=m.n+': '+o,x=document.createElement('button');x.type='button';x.className='ob'+(val===bsCur?' on':'');x.textContent=o;x.onclick=function(){bsPick(val)};g.appendChild(x)});b.appendChild(g)})}
+function bsOpen(cur,cb){bsCb=cb;bsCur=cur||'';bsMarkets();$('bs').classList.remove('hide')}
+$('bsX').onclick=bsClose;$('bsBackBtn').onclick=bsMarkets;
+$('ft').onclick=function(){bsOpen($('ft').value,function(v){$('ft').value=v;$('ft').dispatchEvent(new Event('input',{bubbles:true}))})};
 $('nmb').onclick=function(){$('nmm').classList.remove('hide');$('nma').value='';$('nmx').textContent=''};
 $('nmc').onclick=function(){$('nmm').classList.add('hide')};
 $('nms').onclick=function(){var d;try{d=JSON.parse($('nma').value.trim())}catch(e){$('nmx').textContent='النص غير صالح';return}
