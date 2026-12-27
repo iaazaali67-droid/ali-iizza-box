@@ -68,6 +68,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 <div id="exb" class="hide"><div>
  <div class="top"><b style="text-align:right">تصدير التوقعات للبرنامج</b><button class="btn" id="exc">✕</button></div>
  <div class="top"><button class="btn p" id="ex1" style="flex:1">نسخ هذا اليوم</button><button class="btn p" id="ex2" style="flex:1">نسخ كل الأيام</button></div>
+ <div class="top"><button class="btn" id="wa1" style="flex:1;background:#25d366;color:#fff;border-color:#25d366">📲 واتساب: هذا اليوم</button><button class="btn" id="wa2" style="flex:1;background:#25d366;color:#fff;border-color:#25d366">📲 واتساب: كل الأيام</button></div>
  <textarea id="exa" readonly></textarea><div class="st" id="exm" style="margin-top:6px">اختر ما تريد نسخه ثم الصقه في البرنامج.</div>
 </div></div>
 <script>
@@ -118,6 +119,10 @@ function pack(all){var T={};Object.keys(days).sort().forEach(function(d){if(!all
  return JSON.stringify({app:'memo-yawmiya',v:1,tables:Object.keys(T).map(Number).sort(function(a,b){return a-b}).map(function(k){return T[k]})})}
 function ex(all){var t=pack(all),a=$('exa');a.value=t;a.focus();a.select();
  try{navigator.clipboard.writeText(t).then(function(){$('exm').textContent='✓ تم النسخ'},function(){$('exm').textContent='حدّد النص يدوياً وانسخه'})}catch(e){$('exm').textContent='حدّد النص يدوياً وانسخه'}}
+function wa(all){var t=pack(all);$('exa').value=t;
+ if(navigator.share){navigator.share({text:t}).catch(function(){})}
+ else{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
+$('wa1').onclick=function(){wa(false)};$('wa2').onclick=function(){wa(true)};
 $('nmb').onclick=function(){$('nmm').classList.remove('hide');$('nma').value='';$('nmx').textContent=''};
 $('nmc').onclick=function(){$('nmm').classList.add('hide')};
 $('nms').onclick=function(){var d;try{d=JSON.parse($('nma').value.trim())}catch(e){$('nmx').textContent='النص غير صالح';return}
