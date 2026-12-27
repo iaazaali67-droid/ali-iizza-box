@@ -26,12 +26,29 @@ h1{font-size:24px}.sub{color:var(--mut);font-size:13px;margin:4px 0 12px}
 .tile .nm{font-size:21px;font-weight:800;margin-top:2px;line-height:1.2}.tile .mt,.tile .od{font-size:12px;color:var(--mut);margin-top:2px}
 .tile .nm,.tile .mt,.tile .od{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .nm{white-space:normal;word-break:break-word}
-.tile.has{border:2px solid var(--g)}
+.tile.has{border:3px solid var(--g);background:var(--gs)}
+.tile.has b{color:var(--g)}
+.tile.last{outline:4px solid #f59e0b;outline-offset:2px}
 .tile.em .nm{color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 .card input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 .hide{display:none}
+#fn{background:var(--g)!important;color:#fff!important;text-align:center;font-weight:900!important;font-size:22px!important;border-color:var(--g)!important}
+.card input{font-weight:700}
+.tn{display:flex;gap:8px;margin-bottom:10px}
+.tn .btn{flex:1;font-weight:800;color:#fff;border:0}
+#pv{background:#e67e22}#nx{background:#2563eb}
+#back{background:#475569;color:#fff;border:0;font-weight:800}
+#sq{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+#sr{position:relative}
+#sl{position:absolute;inset-inline:0;top:100%;z-index:25;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;margin-top:4px}
+#sl div{padding:12px 14px;font-size:18px;font-weight:700;border-bottom:1px solid var(--line);display:flex;gap:10px}
+#sl div b{color:var(--g);min-width:30px}
+.cty{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);display:none;align-items:center;gap:5px;pointer-events:none;max-width:120px}
+.cty img{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:50%}
+.cty span{font-size:12px;font-weight:800;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw input{padding-inline-end:118px!important}
 .top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .top b{flex:1;text-align:center;font-size:17px}
 .st{font-size:12px;color:var(--mut)}
@@ -61,15 +78,17 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
  <div id="home">
   <div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><h1>مذكرة الرهانات اليومية</h1><div class="sub">جاهز. يُحفظ كل ما تكتبه تلقائياً. <span id="sv"></span></div></div><button class="btn" id="nmb">🏷 الأسماء</button><button class="btn p" id="ex">📤 تصدير</button></div>
   <div class="bar"><button class="btn" id="prev">→ السابق</button><input type="date" id="dt"><button class="btn" id="next">التالي ←</button><button class="btn" id="tod">اليوم</button></div>
+  <div id="sr" style="margin-bottom:8px"><input id="sq" placeholder="🔍 ابحث عن جدول بالاسم أو الرقم… مثل fa" autocomplete="off"><div id="sl" class="hide"></div></div>
   <div class="cnt" id="cnt"></div>
   <div class="grid" id="grid"></div>
  </div>
  <div id="view" class="hide">
-  <div class="top"><button class="btn" id="back">→ الجداول</button><b id="vt"></b><button class="btn" id="nx">الجدول التالي ←</button></div>
+  <div class="top"><button class="btn" id="back">→ الجداول</button><b id="vt"></b></div>
+  <div class="tn"><button class="btn" id="pv">→ الجدول السابق</button><button class="btn" id="nx">الجدول التالي ←</button></div>
   <div class="card">
    <label for="fn">اسم الجدول</label><input id="fn">
-   <label for="fa">الفريق الأول</label><div class="tw"><span class="bdg" id="bga"></span><input id="fa" autocomplete="off"></div>
-   <label for="fb">الفريق الثاني</label><div class="tw"><span class="bdg" id="bgb"></span><input id="fb" autocomplete="off"></div>
+   <label for="fa">الفريق الأول</label><div class="tw"><span class="bdg" id="bga"></span><input id="fa" autocomplete="off"><span class="cty" id="cya"></span></div>
+   <label for="fb">الفريق الثاني</label><div class="tw"><span class="bdg" id="bgb"></span><input id="fb" autocomplete="off"><span class="cty" id="cyb"></span></div>
    <label for="fo">المعامل</label><input id="fo" inputmode="decimal">
    <label for="ft">نوع الرهان</label><input id="ft" readonly placeholder="اضغط لاختيار نوع الرهان" autocomplete="off" style="cursor:pointer">
    <button class="btn" id="clr" style="width:100%;margin-top:14px">✕ مسح</button>
@@ -129,8 +148,9 @@ function rd(){var R=rowsOf(date);return R[cur]||(R[cur]={})}
 [['fa','a'],['fb','b'],['fo','o'],['ft','t']].forEach(function(p){$(p[0]).oninput=function(){rd()[p[1]]=$(p[0]).value;persist(date)}});
 $('fn').oninput=function(){names[cur]=$('fn').value;persistNames()};
 $('clr').onclick=function(){delete rowsOf(date)[cur];['fa','fb','fo','ft'].forEach(function(x){$(x).value=''});persist(date)};
-$('back').onclick=function(){$('view').classList.add('hide');$('home').classList.remove('hide');home()};
+$('back').onclick=function(){$('view').classList.add('hide');$('home').classList.remove('hide');home();var t=$('grid').children[cur-1];if(t){t.classList.add('last');t.scrollIntoView({block:'center'})}};
 $('nx').onclick=function(){open(cur%N+1)};
+$('pv').onclick=function(){open(cur===1?N:cur-1)};
 $('prev').onclick=function(){date=shift(date,-1);home()};
 $('next').onclick=function(){date=shift(date,1);home()};
 $('tod').onclick=function(){date=iso(new Date());home()};
@@ -160,7 +180,9 @@ function paint(b,name){var n=(name||'').trim();b.textContent='';b.style.backgrou
  var lg=window.TEAMS&&TEAMS.l&&TEAMS.l[kk(n)];
  if(lg){var im=document.createElement('img');im.src='data:image/webp;base64,'+lg;b.appendChild(im);b.style.background='#fff'}
  else{var w=n.split(/\s+/).filter(Boolean);b.textContent=(w.length>1?w[0].charAt(0)+w[1].charAt(0):n.slice(0,2)).toUpperCase();var h=0,l=n.toLowerCase();for(var i=0;i<l.length;i++)h=(h*31+l.charCodeAt(i))%360;b.style.background='hsl('+h+',55%,38%)'}}
-function paintBoth(){paint($('bga'),$('fa').value);paint($('bgb'),$('fb').value)}
+function ctyPaint(el,name){el.textContent='';el.style.display='none';var n=(name||'').trim();if(!n||!window.TEAMS||!TEAMS.m)return;var i=TEAMS.m[kk(n)];if(i==null)return;var c=TEAMS.C[i];if(!c)return;
+ if(c.l){var im=document.createElement('img');im.src='data:image/webp;base64,'+c.l;el.appendChild(im)}var sp=document.createElement('span');sp.textContent=c.n;el.appendChild(sp);el.style.display='flex'}
+function paintBoth(){paint($('bga'),$('fa').value);paint($('bgb'),$('fb').value);ctyPaint($('cya'),$('fa').value);ctyPaint($('cyb'),$('fb').value)}
 window.__tl=function(){pool=null;paintBoth()};
 var acIn=null,acEl=$('ac');
 function acHide(){acEl.style.display='none'}
@@ -210,6 +232,11 @@ function bsOptions(m){$('bsTitle').textContent=m.n;$('bsBackBtn').style.visibili
 function bsOpen(cur,cb){bsCb=cb;bsCur=cur||'';bsMarkets();$('bs').classList.remove('hide')}
 $('bsX').onclick=bsClose;$('bsBackBtn').onclick=bsMarkets;
 $('ft').onclick=function(){bsOpen($('ft').value,function(v){$('ft').value=v;$('ft').dispatchEvent(new Event('input',{bubbles:true}))})};
+function sFind(q){q=kk(q);if(!q)return[];var o=[];for(var i=1;i<=N;i++){var nm=kk(nmOf(i)),sc=-1;if(String(i)===q)sc=0;else if(nm.indexOf(q)===0)sc=1;else if((' '+nm).indexOf(' '+q)>-1)sc=2;else if(nm.indexOf(q)>-1)sc=3;if(sc>-1)o.push({i:i,sc:sc})}o.sort(function(a,b){return a.sc-b.sc||a.i-b.i});return o.slice(0,8)}
+function sShow(){var r=sFind($('sq').value),l=$('sl');l.innerHTML='';if(!r.length){l.classList.add('hide');return}
+ r.forEach(function(x){var d=document.createElement('div');d.innerHTML='<b></b><span></span>';d.children[0].textContent=x.i;d.children[1].textContent=nmOf(x.i);d.onpointerdown=function(e){e.preventDefault();$('sq').value='';l.classList.add('hide');open(x.i)};l.appendChild(d)});l.classList.remove('hide')}
+$('sq').addEventListener('input',sShow);$('sq').addEventListener('focus',sShow);$('sq').addEventListener('blur',function(){setTimeout(function(){$('sl').classList.add('hide')},150)});
+$('sq').addEventListener('keydown',function(e){if(e.key==='Enter'){var r=sFind($('sq').value);if(r.length){$('sq').value='';$('sl').classList.add('hide');open(r[0].i)}}});
 $('nmb').onclick=function(){$('nmm').classList.remove('hide');$('nma').value='';$('nmx').textContent=''};
 $('nmc').onclick=function(){$('nmm').classList.add('hide')};
 $('nms').onclick=function(){var d;try{d=JSON.parse($('nma').value.trim())}catch(e){$('nmx').textContent='النص غير صالح';return}
