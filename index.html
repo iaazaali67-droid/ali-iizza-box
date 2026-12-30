@@ -117,7 +117,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 var N=60,DEF=['Favorite','prima','Melti','Tifa','Peak','Prodact','Single Prodact','Stake','Single Stake','Betbook','Hugo','Hille','Sway','Joyt','Etille','99tip','bonnes 1','bonnes 2','bonnes 3'];
 var names={},days={},cur=0,date='',db=null,days_c=null,meta_c=null,tm={},LS='memo-yawmiya-v2';
 function $(i){return document.getElementById(i)}
-function nmOf(i){return names[i]||(i<=DEF.length?DEF[i-1]:'جدول '+i)}
+function rawNm(i){return names[i]||(i<=DEF.length?DEF[i-1]:'جدول '+i)}
+function nmOf(i){return rawNm(i).replace(/prodact/gi,function(m){return m[0]==='P'?'Product':'product'}).replace(/\bsete\b/gi,function(m){return m[0]==='S'?'Site':'site'})}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function shift(s,k){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return iso(d)}
 try{var s=JSON.parse(localStorage.getItem(LS)||'null');if(s){names=s.names||{};days=s.days||{}}}catch(e){}
@@ -130,14 +131,14 @@ function persist(d){
 }
 function persistNames(){persist();if(meta_c){clearTimeout(tm._n);tm._n=setTimeout(function(){delete tm._n;meta_c.doc('names').set({names:names}).catch(function(){})},700)}}
 function filled(r){return r&&(r.a||r.b)}
-var GC={'Favorite':'#f57c00','Melti':'#1e88e5','Home':'#43a047','Prima':'#8e24aa','Peak':'#e53935','Prodact':'#00897b','Bonnes':'#c0792a','APK':'#5c6bc0','Stake':'#d81b60','باقي الجداول':'#78909c'};
+var GC={'Favorite':'#f57c00','Melti':'#1e88e5','Home':'#43a047','Prima':'#8e24aa','Peak':'#e53935','Product':'#00897b','Bonnes':'#c0792a','APK':'#5c6bc0','Stake':'#d81b60','باقي الجداول':'#78909c'};
 var GROUPS=[
  {t:'Favorite',m:['Favorite','Fav plus 1','Fav plus 2','Fav plus 3','Foot 1','Foot 2','Foot 3']},
- {t:'Melti',m:['Melti','Melti plus 1','Melti plus 2','Melti plus 3','Melti plus 4','Melti sure 1','Melti sure 2','Melti sure 3']},
+ {t:'Melti',m:['Melti','Milti sin plus 1','Milti sin plus 2','Milti sin plus 3','Milti sin plus 4','Melti sure 1','Melti sure 2','Melti sure 3']},
  {t:'Home',m:['Home site 1','Home site 2','Home site 3','Home site 4']},
  {t:'Prima',m:['Prima','Prima plus 1','Prima plus 2','Prima plus 3']},
  {t:'Peak',m:['Peak','Peak 1','Peak 2','Peak 3','Daily 1','Daily 2','Daily 3']},
- {t:'Prodact',m:['Single Prodact','Product','Tifa']},
+ {t:'Product',m:['Single Prodact','Product','Tifa']},
  {t:'Bonnes',m:['Bonnes 1','Bonnes 2','Bonnes 3']},
  {t:'APK',m:['Betbook','Hugo','Hille','Sway','Joyt','Etille','99']},
  {t:'Stake',m:['Stake','Single Stake']}
@@ -147,11 +148,12 @@ function fixNames(){var ch=false;for(var i=1;i<=N;i++){var m=/^\s*sure\s*tips?\s
 function hasData(i){for(var d in days){var r=days[d]&&days[d][i];if(r&&(r.a||r.b||r.o||r.t))return true}return false}
 function buildGroups(){
  var used={},out=[];
- var key1={},key2={},all=[];for(var i=1;i<=N;i++){var nm=nmOf(i);all.push({i:i,k:tk(nm),k2:tk(nm,1),c:tk(nm).replace(/ /g,'')});if(!key1[all[i-1].k])key1[all[i-1].k]=i;if(!key2[all[i-1].k2])key2[all[i-1].k2]=i}
- GROUPS.forEach(function(g){var list=[],miss=[];g.m.forEach(function(x){
+ var key1={},key2={},all=[];for(var i=1;i<=N;i++){var nm=rawNm(i);all.push({i:i,k:tk(nm),k2:tk(nm,1),c:tk(nm).replace(/ /g,'')});if(!key1[all[i-1].k])key1[all[i-1].k]=i;if(!key2[all[i-1].k2])key2[all[i-1].k2]=i}
+ GROUPS.forEach(function(g){var list=[],miss=[],pos={};g.m.forEach(function(x){
   var k=tk(x),k2=tk(x,1),i=key1[k];if(!i||used[i]){i=key2[k2];if(i&&used[i])i=0}
   if(!i||used[i]){i=0;var c=k.replace(/ /g,'');if(c.length>=2&&k.indexOf(' ')<0){var cand=all.filter(function(z){return !used[z.i]&&z.c.indexOf(c)===0});if(cand.length===1)i=cand[0].i}}
-  if(i){used[i]=1;list.push(i)}else miss.push(x)});
+  if(i){used[i]=1;list.push(i);pos[i]=g.m.indexOf(x)}else miss.push(x)});
+  list.sort(function(a,b){return pos[a]-pos[b]});
   out.push({t:g.t,l:list,miss:miss})});
  var rest=[];for(var j=1;j<=N;j++)if(!used[j])rest.push(j);
  /* تنظيف مرة واحدة: جداول فارغة أنشأتُها سابقاً بأسماء لم تعد ضمن الفروع */
@@ -195,7 +197,7 @@ $('prev').onclick=function(){date=shift(date,-1);home()};
 $('next').onclick=function(){date=shift(date,1);home()};
 $('tod').onclick=function(){date=iso(new Date());home()};
 $('dt').onchange=function(){if($('dt').value){date=$('dt').value;home()}};
-function pack(all){var T={};Object.keys(days).sort().forEach(function(d){if(!all&&d!==date)return;var R=days[d];Object.keys(R).forEach(function(k){var r=R[k];if(!filled(r))return;(T[k]=T[k]||{table:+k,name:nmOf(+k),rows:[]}).rows.push({date:d,a:r.a||'',b:r.b||'',odds:r.o||'',type:r.t||''})})});
+function pack(all){var T={};Object.keys(days).sort().forEach(function(d){if(!all&&d!==date)return;var R=days[d];Object.keys(R).forEach(function(k){var r=R[k];if(!filled(r))return;(T[k]=T[k]||{table:+k,name:rawNm(+k),rows:[]}).rows.push({date:d,a:r.a||'',b:r.b||'',odds:r.o||'',type:r.t||''})})});
  return JSON.stringify({app:'memo-yawmiya',v:1,tables:Object.keys(T).map(Number).sort(function(a,b){return a-b}).map(function(k){return T[k]})})}
 function ex(all){var t=pack(all),a=$('exa');a.value=t;a.focus();a.select();
  try{navigator.clipboard.writeText(t).then(function(){$('exm').textContent='✓ تم النسخ'},function(){$('exm').textContent='حدّد النص يدوياً وانسخه'})}catch(e){$('exm').textContent='حدّد النص يدوياً وانسخه'}}
