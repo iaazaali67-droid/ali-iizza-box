@@ -133,7 +133,7 @@ function filled(r){return r&&(r.a||r.b)}
 var GC={'Favorite':'#f57c00','Melti':'#1e88e5','Home':'#43a047','Prima':'#8e24aa','Peak':'#e53935','Prodact':'#00897b','Bonnes':'#c0792a','APK':'#5c6bc0','Stake':'#d81b60','باقي الجداول':'#78909c'};
 var GROUPS=[
  {t:'Favorite',m:['Favorite','Fav plus 1','Fav plus 2','Fav plus 3','Foot 1','Foot 2','Foot 3']},
- {t:'Melti',m:['Melti','Melti plus 1','Melti plus 2','Melti plus 3','Melti sure 1','Melti sure 2','Melti sure 3']},
+ {t:'Melti',m:['Melti','Melti plus 1','Melti plus 2','Melti plus 3','Melti plus 4','Melti sure 1','Melti sure 2','Melti sure 3']},
  {t:'Home',m:['Home site 1','Home site 2','Home site 3','Home site 4']},
  {t:'Prima',m:['Prima','Prima plus 1','Prima plus 2','Prima plus 3']},
  {t:'Peak',m:['Peak','Peak 1','Peak 2','Peak 3','Daily 1','Daily 2','Daily 3']},
@@ -142,7 +142,7 @@ var GROUPS=[
  {t:'APK',m:['Betbook','Hugo','Hille','Sway','Joyt','Etille','99']},
  {t:'Stake',m:['Stake','Single Stake']}
 ];
-function tk(x,np){var t=String(x||'').toLowerCase().replace(/prodact/g,'product').replace(/favorite/g,'fav').replace(/([a-z])(\d)/g,'$1 $2').replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(' ').filter(Boolean);if(np)t=t.filter(function(w){return w!=='plus'});return t.sort().join(' ')}
+function tk(x,np){var t=String(x||'').toLowerCase().replace(/prodact/g,'product').replace(/favorite/g,'fav').replace(/m[iu]lti/g,'melti').replace(/s[ie]te/g,'site').replace(/([a-z])(\d)/g,'$1 $2').replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(' ').filter(Boolean);if(np)t=t.filter(function(w){return w!=='plus'});return t.sort().join(' ')}
 function fixNames(){var ch=false;for(var i=1;i<=N;i++){var m=/^\s*sure\s*tips?\s*(\d)\s*$/i.exec(names[i]||'');if(m){names[i]='Melti sure '+m[1];ch=true}}if(ch)persistNames()}
 function hasData(i){for(var d in days){var r=days[d]&&days[d][i];if(r&&(r.a||r.b||r.o||r.t))return true}return false}
 function buildGroups(){
