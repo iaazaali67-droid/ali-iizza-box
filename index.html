@@ -29,7 +29,8 @@ h1{font-size:24px}.sub{color:var(--mut);font-size:13px;margin:4px 0 12px}
 .tile.has{border:3px solid var(--g);background:var(--gs)}
 .tile.has b{color:var(--g)}
 .grp{border:2px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px;background:var(--card)}
-.grp>h3{margin:0 0 8px;font-size:20px;font-weight:900;text-align:center;color:var(--g)}
+.grp{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 9%,var(--card))}
+.grp>h3{margin:0 0 10px;padding:10px 8px;border-radius:12px;background:var(--gc);color:#fff;font-size:22px;font-weight:900;text-align:center;letter-spacing:.5px}
 .tile.last{outline:4px solid #f59e0b;outline-offset:2px}
 .tile.em .nm{color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -129,6 +130,7 @@ function persist(d){
 }
 function persistNames(){persist();if(meta_c){clearTimeout(tm._n);tm._n=setTimeout(function(){delete tm._n;meta_c.doc('names').set({names:names}).catch(function(){})},700)}}
 function filled(r){return r&&(r.a||r.b)}
+var GC={'Favorit':'#f57c00','Melti':'#1e88e5','Home':'#43a047','Prima':'#8e24aa','Peak':'#e53935','Product':'#00897b','باقي الجداول':'#78909c'};
 var GROUPS=[
  {t:'Favorit',m:['Fav single','Favorite plus 1','Favorite plus 2','Favorite plus 3','Foot 1','Foot 2','Foot 3']},
  {t:'Melti',m:['Melti','Melti plus 1','Melti plus 2','Melti plus 3','Melti sure 1','Melti sure 2','Melti sure 3']},
@@ -162,7 +164,7 @@ function home(){
  fixNames();
  $('dt').value=date;var R=rowsOf(date),g=$('grid'),c=0;g.innerHTML='';
  buildGroups().forEach(function(G){if(!G.l.length)return;
-  var box=document.createElement('div');box.className='grp';var h=document.createElement('h3');h.textContent=G.t;box.appendChild(h);
+  var box=document.createElement('div');box.className='grp';box.style.setProperty('--gc',GC[G.t]||'#78909c');var h=document.createElement('h3');h.textContent=G.t;box.appendChild(h);
   var gr=document.createElement('div');gr.className='grid';
   G.l.forEach(function(i){
    var r=R[i],b=document.createElement('button'),hs=filled(r);if(hs)c++;
