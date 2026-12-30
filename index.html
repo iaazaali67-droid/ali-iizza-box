@@ -130,41 +130,43 @@ function persist(d){
 }
 function persistNames(){persist();if(meta_c){clearTimeout(tm._n);tm._n=setTimeout(function(){delete tm._n;meta_c.doc('names').set({names:names}).catch(function(){})},700)}}
 function filled(r){return r&&(r.a||r.b)}
-var GC={'Favorit':'#f57c00','Melti':'#1e88e5','Home':'#43a047','Prima':'#8e24aa','Peak':'#e53935','Product':'#00897b','باقي الجداول':'#78909c'};
+var GC={'Favorite':'#f57c00','Melti':'#1e88e5','Home':'#43a047','Prima':'#8e24aa','Peak':'#e53935','Prodact':'#00897b','Bonnes':'#c0792a','APK':'#5c6bc0','Stake':'#d81b60','باقي الجداول':'#78909c'};
 var GROUPS=[
- {t:'Favorit',m:['Fav single','Favorite plus 1','Favorite plus 2','Favorite plus 3','Foot 1','Foot 2','Foot 3']},
+ {t:'Favorite',m:['Favorite','Fav plus 1','Fav plus 2','Fav plus 3','Foot 1','Foot 2','Foot 3']},
  {t:'Melti',m:['Melti','Melti plus 1','Melti plus 2','Melti plus 3','Melti sure 1','Melti sure 2','Melti sure 3']},
- {t:'Home',m:['Home 1','Home 2','Home 3','Home 4']},
- {t:'Prima',m:['Prima','Prima single','Prima plus 1','Prima plus 2','Prima plus 3']},
- {t:'Peak',m:['Peak single','Peak plus 1','Peak plus 2','Peak plus 3','Daily 1','Daily 2','Daily 3']},
- {t:'Product',m:['Product 1','Product 2','Product single']}
+ {t:'Home',m:['Home site 1','Home site 2','Home site 3','Home site 4']},
+ {t:'Prima',m:['Prima','Prima plus 1','Prima plus 2','Prima plus 3']},
+ {t:'Peak',m:['Peak','Peak 1','Peak 2','Peak 3','Daily 1','Daily 2','Daily 3']},
+ {t:'Prodact',m:['Single Prodact','Product','Tifa']},
+ {t:'Bonnes',m:['Bonnes 1','Bonnes 2','Bonnes 3']},
+ {t:'APK',m:['Betbook','Hugo','Hille','Sway','Joyt','Etille','99']},
+ {t:'Stake',m:['Stake','Single Stake']}
 ];
-function tk(x){return String(x||'').toLowerCase().replace(/prodact/g,'product').replace(/favorite/g,'fav').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(' ').filter(Boolean).sort().join(' ')}
+function tk(x,np){var t=String(x||'').toLowerCase().replace(/prodact/g,'product').replace(/favorite/g,'fav').replace(/([a-z])(\d)/g,'$1 $2').replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(' ').filter(Boolean);if(np)t=t.filter(function(w){return w!=='plus'});return t.sort().join(' ')}
 function fixNames(){var ch=false;for(var i=1;i<=N;i++){var m=/^\s*sure\s*tips?\s*(\d)\s*$/i.exec(names[i]||'');if(m){names[i]='Melti sure '+m[1];ch=true}}if(ch)persistNames()}
 function hasData(i){for(var d in days){var r=days[d]&&days[d][i];if(r&&(r.a||r.b||r.o||r.t))return true}return false}
 function buildGroups(){
- var used={},out=[],keyOf={};
- for(var i=1;i<=N;i++){var k=tk(nmOf(i));if(k&&!keyOf[k])keyOf[k]=i}
- var memberKeys={};GROUPS.forEach(function(g){g.m.forEach(function(x){memberKeys[tk(x)]=1})});
- var pend=[];
- GROUPS.forEach(function(g){var list=[];g.m.forEach(function(x){
-  var k=tk(x),i=keyOf[k];
-  if(!i||used[i]){i=0;var toks=x.split(/\s+/);
-   if(/single$/i.test(x)){var bk=tk(toks.slice(0,-1).join(' '));if(!memberKeys[bk]&&keyOf[bk]&&!used[keyOf[bk]])i=keyOf[bk]}
-   else if(/ 1$/.test(x)){var bk2=tk(toks.slice(0,-1).join(' '));if(!memberKeys[bk2]&&keyOf[bk2]&&!used[keyOf[bk2]])i=keyOf[bk2]}}
-  if(i){used[i]=1;list.push(i)}else{list.push(0);pend.push({x:x,list:list,idx:list.length-1})}});
-  out.push({t:g.t,l:list})});
- if(pend.length){var chn=false;pend.forEach(function(p){for(var i=1;i<=N;i++){if(!used[i]&&!names[i]&&i>DEF.length&&!hasData(i)){used[i]=1;names[i]=p.x;p.list[p.idx]=i;chn=true;return}}});if(chn)persistNames()}
- out.forEach(function(g){g.l=g.l.filter(Boolean)});
+ var used={},out=[];
+ var key1={},key2={},all=[];for(var i=1;i<=N;i++){var nm=nmOf(i);all.push({i:i,k:tk(nm),k2:tk(nm,1),c:tk(nm).replace(/ /g,'')});if(!key1[all[i-1].k])key1[all[i-1].k]=i;if(!key2[all[i-1].k2])key2[all[i-1].k2]=i}
+ GROUPS.forEach(function(g){var list=[],miss=[];g.m.forEach(function(x){
+  var k=tk(x),k2=tk(x,1),i=key1[k];if(!i||used[i]){i=key2[k2];if(i&&used[i])i=0}
+  if(!i||used[i]){i=0;var c=k.replace(/ /g,'');if(c.length>=2&&k.indexOf(' ')<0){var cand=all.filter(function(z){return !used[z.i]&&z.c.indexOf(c)===0});if(cand.length===1)i=cand[0].i}}
+  if(i){used[i]=1;list.push(i)}else miss.push(x)});
+  out.push({t:g.t,l:list,miss:miss})});
  var rest=[];for(var j=1;j<=N;j++)if(!used[j])rest.push(j);
- out.push({t:'باقي الجداول',l:rest});
+ /* تنظيف مرة واحدة: جداول فارغة أنشأتُها سابقاً بأسماء لم تعد ضمن الفروع */
+ try{if(!localStorage.getItem('memo-clean-v4')){var OLD=['Fav single','Favorite plus 1','Favorite plus 2','Favorite plus 3','Home 1','Home 2','Home 3','Home 4','Prima single','Peak single','Peak plus 1','Peak plus 2','Peak plus 3','Product 1','Product 2','Product single'].map(function(x){return tk(x)}),ch=false;
+  rest=rest.filter(function(i){if(i>DEF.length&&names[i]&&OLD.indexOf(tk(names[i]))>-1&&!hasData(i)){delete names[i];ch=true;return false}return true});
+  localStorage.setItem('memo-clean-v4','1');if(ch)persistNames()}}catch(e){}
+ out.push({t:'باقي الجداول',l:rest,miss:[]});
  return out;
 }
 function home(){
  fixNames();
  $('dt').value=date;var R=rowsOf(date),g=$('grid'),c=0;g.innerHTML='';
- buildGroups().forEach(function(G){if(!G.l.length)return;
+ buildGroups().forEach(function(G){if(!G.l.length&&!(G.miss&&G.miss.length))return;
   var box=document.createElement('div');box.className='grp';box.style.setProperty('--gc',GC[G.t]||'#78909c');var h=document.createElement('h3');h.textContent=G.t;box.appendChild(h);
+  if(G.miss&&G.miss.length){var mn=document.createElement('div');mn.style.cssText='font-size:12px;color:#c62828;text-align:center;margin:-4px 0 8px';mn.textContent='لم أجد: '+G.miss.join('، ');box.appendChild(mn)}
   var gr=document.createElement('div');gr.className='grid';
   G.l.forEach(function(i){
    var r=R[i],b=document.createElement('button'),hs=filled(r);if(hs)c++;
