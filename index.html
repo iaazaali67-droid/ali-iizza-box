@@ -36,6 +36,9 @@ h1{font-size:24px}.sub{color:var(--mut);font-size:13px;margin:4px 0 12px}
 #lm>div{background:var(--card);color:var(--ink);border-radius:16px;padding:14px;width:min(420px,100%);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
 #lm .gb{border:0;border-radius:12px;color:#fff;font:inherit;font-weight:800;font-size:18px;padding:12px}
 #lm .gb.cur{outline:4px solid #000}
+.tr2{display:flex;gap:8px;align-items:center}.tr2 .tw{flex:1;min-width:0}.tr2 .res{width:78px;flex:none;text-align:center;font-weight:800;font-size:20px}
+.tile.sk{background:#0d2a5c;border:3px solid #0d2a5c;color:#fff}.tile.sk b,.tile.sk .nm,.tile.sk .mt,.tile.sk .od{color:#fff}
+#sk.on{background:#0d2a5c;color:#fff;border-color:#0d2a5c}
 .tile.last{outline:4px solid #f59e0b;outline-offset:2px}
 .tile.em .nm{color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -95,11 +98,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
   <div class="tn"><button class="btn" id="pv">→ الجدول السابق</button><button class="btn" id="nx">الجدول التالي ←</button></div>
   <div class="card">
    <label for="fn">اسم الجدول</label><input id="fn">
-   <label for="fa">الفريق الأول</label><div class="tw"><span class="bdg" id="bga"></span><input id="fa" autocomplete="off"><span class="cty" id="cya"></span></div>
-   <label for="fb">الفريق الثاني</label><div class="tw"><span class="bdg" id="bgb"></span><input id="fb" autocomplete="off"><span class="cty" id="cyb"></span></div>
+   <label for="fa">الفريق الأول</label><div class="tr2"><div class="tw"><span class="bdg" id="bga"></span><input id="fa" autocomplete="off"><span class="cty" id="cya"></span></div><input id="ra" class="res" inputmode="numeric" placeholder="نتيجة" aria-label="نتيجة الفريق الأول"></div>
+   <label for="fb">الفريق الثاني</label><div class="tr2"><div class="tw"><span class="bdg" id="bgb"></span><input id="fb" autocomplete="off"><span class="cty" id="cyb"></span></div><input id="rb" class="res" inputmode="numeric" placeholder="نتيجة" aria-label="نتيجة الفريق الثاني"></div>
    <label for="fo">المعامل</label><input id="fo" inputmode="decimal">
    <label for="ft">نوع الرهان</label><input id="ft" readonly placeholder="اضغط لاختيار نوع الرهان" autocomplete="off" style="cursor:pointer">
-   <button class="btn" id="clr" style="width:100%;margin-top:14px">✕ مسح</button>
+   <button class="btn" id="sk" style="width:100%;margin-top:14px">🚫 لن أضع توقعاً اليوم</button>
+   <button class="btn" id="clr" style="width:100%;margin-top:10px">✕ مسح</button>
   </div>
  </div>
 </div>
@@ -191,31 +195,34 @@ function buildGroups(){
 }
 function home(){
  fixNames();
- $('dt').value=date;var R=rowsOf(date),g=$('grid'),c=0;g.innerHTML='';
+ $('dt').value=date;var R=rowsOf(date),g=$('grid'),c=0,skn=0;g.innerHTML='';
  buildGroups().forEach(function(G){if(!G.l.length&&!(G.miss&&G.miss.length)&&!editing)return;
   var box=document.createElement('div');box.className='grp';box.style.setProperty('--gc',colorOf(G.t));var h=document.createElement('h3');h.textContent=G.t;box.appendChild(h);
   if(!editing&&G.miss&&G.miss.length){var mn=document.createElement('div');mn.style.cssText='font-size:12px;color:#c62828;text-align:center;margin:-4px 0 8px';mn.textContent='لم أجد: '+G.miss.join('، ');box.appendChild(mn)}
   var gr=document.createElement('div');gr.className='grid';
   G.l.forEach(function(i){
    var r=R[i],b=document.createElement('button'),hs=filled(r);if(hs)c++;
-   b.className='tile'+(hs?' has':'');b.setAttribute('data-i',i);
+   var sk=!hs&&r&&r.skip;b.className='tile'+(hs?' has':'')+(sk?' sk':'');b.setAttribute('data-i',i);
    b.innerHTML='<b>'+i+'</b><div class="nm"></div><div class="mt"></div><div class="od"></div>';
    b.children[1].textContent=nmOf(i);
-   if(hs){b.children[2].textContent=(r.a||'')+' × '+(r.b||'');b.children[3].textContent=[r.t,r.o].filter(Boolean).join(' · ')}
+   if(hs){b.children[2].textContent=(r.a||'')+' × '+(r.b||'');b.children[3].textContent=[(r.ra||r.rb)?('⚽ '+(r.ra||'-')+' : '+(r.rb||'-')):'',r.t,r.o].filter(Boolean).join(' · ')}
+   else if(sk){b.children[2].textContent='🚫 لا توقع اليوم';skn++}
    else{b.children[2].textContent='فارغ';b.className+=' em'}
    if(editing){b.className+=' ed';var tg=document.createElement('span');tg.className='edtag';tg.textContent='⇄';b.appendChild(tg);b.onclick=function(){moveDlg(i)}}else b.onclick=function(){open(i)};gr.appendChild(b)});
   box.appendChild(gr);g.appendChild(box)});
- $('cnt').textContent='مباريات هذا اليوم: '+c+' من '+N;
+ $('cnt').textContent='مباريات هذا اليوم: '+c+' من '+N+(skn?' · 🚫 '+skn:'');
 }
 function open(i){
  cur=i;$('home').classList.add('hide');$('view').classList.remove('hide');
  $('vt').textContent='جدول '+i+' — '+date.split('-').reverse().join('-');
- var r=rowsOf(date)[i]||{};$('fn').value=nmOf(i);$('fa').value=r.a||'';$('fb').value=r.b||'';$('fo').value=r.o||'';$('ft').value=r.t||'';paintBoth();scrollTo(0,0);
+ var r=rowsOf(date)[i]||{};$('fn').value=nmOf(i);$('fa').value=r.a||'';$('fb').value=r.b||'';$('fo').value=r.o||'';$('ft').value=r.t||'';$('ra').value=r.ra||'';$('rb').value=r.rb||'';skUI();paintBoth();scrollTo(0,0);
 }
 function rd(){var R=rowsOf(date);return R[cur]||(R[cur]={})}
-[['fa','a'],['fb','b'],['fo','o'],['ft','t']].forEach(function(p){$(p[0]).oninput=function(){rd()[p[1]]=$(p[0]).value;persist(date)}});
+[['fa','a'],['fb','b'],['fo','o'],['ft','t'],['ra','ra'],['rb','rb']].forEach(function(p){$(p[0]).oninput=function(){var r=rd();r[p[1]]=$(p[0]).value;if(filled(r)&&r.skip){delete r.skip;skUI()}persist(date)}});
+function skUI(){var r=rowsOf(date)[cur]||{},on=!!r.skip&&!filled(r);$('sk').classList.toggle('on',on);$('sk').textContent=on?'✓ لا توقع اليوم (اضغط للإلغاء)':'🚫 لن أضع توقعاً اليوم'}
+$('sk').onclick=function(){var r=rd();if(r.skip&&!filled(r))delete r.skip;else{if(filled(r)&&!confirm('هذا الجدول فيه توقع. هل تمسحه وتضعه «لا توقع اليوم»؟'))return;delete r.a;delete r.b;delete r.o;delete r.t;delete r.ra;delete r.rb;r.skip=1;['fa','fb','fo','ft','ra','rb'].forEach(function(x){$(x).value=''});paintBoth()}persist(date);skUI()};
 $('fn').oninput=function(){names[cur]=$('fn').value;persistNames()};
-$('clr').onclick=function(){delete rowsOf(date)[cur];['fa','fb','fo','ft'].forEach(function(x){$(x).value=''});persist(date)};
+$('clr').onclick=function(){delete rowsOf(date)[cur];['fa','fb','fo','ft','ra','rb'].forEach(function(x){$(x).value=''});persist(date);skUI();paintBoth()};
 $('back').onclick=function(){$('view').classList.add('hide');$('home').classList.remove('hide');home();var t=$('grid').querySelector('[data-i="'+cur+'"]');if(t){t.classList.add('last');t.scrollIntoView({block:'center'})}};
 $('nx').onclick=function(){open(cur%N+1)};
 $('pv').onclick=function(){open(cur===1?N:cur-1)};
@@ -223,7 +230,28 @@ $('prev').onclick=function(){date=shift(date,-1);home()};
 $('next').onclick=function(){date=shift(date,1);home()};
 $('tod').onclick=function(){date=iso(new Date());home()};
 $('dt').onchange=function(){if($('dt').value){date=$('dt').value;home()}};
-function pack(all){var T={};Object.keys(days).sort().forEach(function(d){if(!all&&d!==date)return;var R=days[d];Object.keys(R).forEach(function(k){var r=R[k];if(!filled(r))return;(T[k]=T[k]||{table:+k,name:rawNm(+k),rows:[]}).rows.push({date:d,a:r.a||'',b:r.b||'',odds:r.o||'',type:r.t||''})})});
+
+/* حسم الرهان تلقائياً من نتيجة المباراة: w ربح، l خسارة، v استرداد، '' غير ممكن */
+function settle(t,ra,rb){
+ var A=parseInt(ra,10),B=parseInt(rb,10);if(isNaN(A)||isNaN(B))return '';
+ t=String(t||'').trim();if(!t)return '';
+ var i=t.indexOf(': '),mk=i>-1?t.slice(0,i):'',o=i>-1?t.slice(i+2):t,W=function(x){return x?'w':'l'},L=function(v,x){return v>x?'w':(v<x?'l':'v')};
+ var res=A>B?'1':(A<B?'2':'X'),num=function(x){var m=/-?\d+(?:\.\d+)?/.exec(x);return m?parseFloat(m[0]):NaN};
+ if(!mk){var u=o.toUpperCase().replace(/\s+/g,'');if(u==='X1')u='1X';if(u==='2X')u='X2';
+  if(u==='1'||u==='X'||u==='2')return W(res===u);
+  if(u==='1X'||u==='X2'||u==='12')return W(u.indexOf(res)>-1);
+  if(/^BTTS/.test(u)){var y=A>0&&B>0;return W(/NO/.test(u)?!y:y)}
+  var m=/^(OVER|UNDER)\(?(\d+(?:\.\d+)?)\)?$/.exec(u);if(m)return m[1]==='OVER'?L(A+B,+m[2]):L(+m[2],A+B);
+  return ''}
+ if(mk==='1X2'||mk==='1X2 (2UP)')return W(res===o.trim());
+ if(mk==='Double Chance')return W(o.indexOf(res)>-1);
+ if(mk==='Both Teams To Score'){var y=A>0&&B>0;return W(/^yes/i.test(o)?y:!y)}
+ if(mk==='Total'){var h=num(o.slice(o.indexOf('(')));return isNaN(h)?'':(/^over/i.test(o)?L(A+B,h):L(h,A+B))}
+ if(mk==='Total 1'||mk==='Total 2'){var h=num(o),g=mk==='Total 1'?A:B;return isNaN(h)?'':(/over/i.test(o)?L(g,h):L(h,g))}
+ if(mk==='Handicap'){var h=num(o.slice(o.indexOf('(')));if(isNaN(h))return '';var tm=o.trim().charAt(0);return tm==='1'?L(A+h,B):(tm==='2'?L(B+h,A):'')}
+ if(mk==='1X2 + Each Team To Score'){var p=o.split('+'),a=p[0].trim(),y=/yes/i.test(p[1]||''),bt=A>0&&B>0;return W(res===a&&(y?bt:!bt))}
+ return ''}
+function pack(all){var T={};Object.keys(days).sort().forEach(function(d){if(!all&&d!==date)return;var R=days[d];Object.keys(R).forEach(function(k){var r=R[k];if(!filled(r))return;(T[k]=T[k]||{table:+k,name:rawNm(+k),rows:[]}).rows.push({date:d,a:r.a||'',b:r.b||'',odds:r.o||'',type:r.t||'',ra:r.ra||'',rb:r.rb||'',res:settle(r.t,r.ra,r.rb)})})});
  return JSON.stringify({app:'memo-yawmiya',v:1,tables:Object.keys(T).map(Number).sort(function(a,b){return a-b}).map(function(k){return T[k]})})}
 function ex(all){var t=pack(all),a=$('exa');a.value=t;a.focus();a.select();
  try{navigator.clipboard.writeText(t).then(function(){$('exm').textContent='✓ تم النسخ'},function(){$('exm').textContent='حدّد النص يدوياً وانسخه'})}catch(e){$('exm').textContent='حدّد النص يدوياً وانسخه'}}
