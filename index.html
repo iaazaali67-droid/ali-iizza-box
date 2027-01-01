@@ -90,7 +90,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
   <div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><h1>مذكرة الرهانات اليومية</h1><div class="sub">جاهز. يُحفظ كل ما تكتبه تلقائياً. <span id="sv"></span></div></div><button class="btn" id="nmb">🏷 الأسماء</button><button class="btn p" id="ex">📤 تصدير</button></div>
   <div class="bar"><button class="btn" id="prev">→ السابق</button><input type="date" id="dt"><button class="btn" id="next">التالي ←</button><button class="btn" id="tod">اليوم</button></div>
   <div id="sr" style="margin-bottom:8px"><input id="sq" placeholder="🔍 ابحث عن جدول بالاسم أو الرقم… مثل fa" autocomplete="off"><div id="sl" class="hide"></div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="cnt" id="cnt"></div><button class="btn" id="edb" style="margin:6px 0 10px">✏️ ترتيب المحاور</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="cnt" id="cnt"></div><button class="btn" id="mvd" style="margin:6px 0 10px">📅 نقل يوم</button><button class="btn" id="edb" style="margin:6px 0 10px">✏️ ترتيب المحاور</button></div>
   <div id="grid"></div>
  </div>
  <div id="view" class="hide">
@@ -259,6 +259,23 @@ function wa(all){var t=pack(all);$('exa').value=t;
  if(navigator.share){navigator.share({text:t}).catch(function(){})}
  else{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
 $('wa1').onclick=function(){wa(false)};$('wa2').onclick=function(){wa(true)};
+/* نقل كل توقعات يوم إلى يوم آخر */
+$('mvd').onclick=function(){var old=$('mvm');if(old)old.remove();
+ var m=document.createElement('div');m.id='mvm';m.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);padding:16px;overflow:auto';
+ var bx=document.createElement('div');bx.style.cssText='background:var(--card);color:var(--ink);border-radius:14px;padding:14px;max-width:520px;margin:auto';
+ var cnt=function(d){var R=days[d]||{},n=0;Object.keys(R).forEach(function(k){if(filled(R[k]))n++});return n};
+ bx.innerHTML='<b style="font-size:18px">📅 نقل توقعات يوم</b><label style="display:block;margin-top:10px">من يوم (الخطأ):</label><input type="date" id="mvf" style="width:100%"><div id="mvfc" class="st"></div><label style="display:block;margin-top:10px">إلى يوم (الصحيح):</label><input type="date" id="mvt" style="width:100%"><div id="mvtc" class="st"></div><button class="btn p" id="mvg" style="width:100%;margin-top:12px">نقل</button><button class="btn" id="mvx" style="width:100%;margin-top:8px">إغلاق</button><div class="st" id="mvr" style="margin-top:8px;font-weight:800"></div>';
+ m.appendChild(bx);document.body.appendChild(m);
+ var f=$('mvf'),t=$('mvt');f.value='2026-12-01';t.value='2027-01-01';
+ function up(){$('mvfc').textContent='توقعات هذا اليوم: '+cnt(f.value);$('mvtc').textContent='توقعات هذا اليوم: '+cnt(t.value)}
+ f.onchange=up;t.onchange=up;up();$('mvx').onclick=function(){m.remove()};
+ $('mvg').onclick=function(){var a=f.value,b=t.value;if(!a||!b||a===b){$('mvr').textContent='اختر يومين مختلفين';return}
+  var S=days[a]||{},D=rowsOf(b),mv=0,kp=0;
+  Object.keys(S).forEach(function(k){var r=S[k];if(!(filled(r)||r.skip))return;var x=D[k];if(x&&(filled(x)||x.skip)){kp++;return}D[k]=r;delete S[k];mv++});
+  persist(a);persist(b);
+  if(days_c){try{days_c.doc(a).set({rows:days[a]||{}}).catch(function(){});days_c.doc(b).set({rows:days[b]||{}}).catch(function(){})}catch(e){}}
+  $('mvr').textContent='✓ تم نقل '+mv+' جدول'+(kp?(' — بقي '+kp+' لأن اليوم الجديد فيه توقع لنفس الجدول'):'');up();home()}};
+
 
 /* ===== الإكمال التلقائي + الشعارات ===== */
 function nrm(t){var x=String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();var y=(' '+x+' ').replace(/\s(f\.c\.?|fc)(?=\s)/g,' ').replace(/\s+/g,' ').trim();return y||x}
