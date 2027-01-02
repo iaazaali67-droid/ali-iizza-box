@@ -31,6 +31,15 @@ h1{font-size:24px}.sub{color:var(--mut);font-size:13px;margin:4px 0 12px}
 .grp{border:2px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px;background:var(--card)}
 .grp{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 9%,var(--card))}
 .grp>h3{margin:0 0 10px;padding:10px 8px;border-radius:12px;background:var(--gc);color:#fff;font-size:22px;font-weight:900;text-align:center;letter-spacing:.5px}
+#stk{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+.grp>h3{cursor:pointer;user-select:none}.grp.cl>.grid,.grp.cl>.ms{display:none}.grp.cl>h3{margin-bottom:0}
+.dm{border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:var(--card)}
+.dm .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.dm .tn2{font-weight:900;font-size:17px;text-align:center;overflow-wrap:anywhere}
+.dm input.rs{width:56px;text-align:center;font-size:24px;font-weight:900;padding:6px 2px;border:2px solid #1e88e5;border-radius:10px;background:var(--bg);color:var(--ink)}
+.dm.dn{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 9%,var(--card))}.dm.nd{border-color:#f9a825;background:color-mix(in srgb,#f9a825 12%,var(--card))}
+.dm .ch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.dm .ch span{border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
+.dm .ch span.w{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20}.dm .ch span.l{border-color:#c62828;background:#fdecea;color:#b71c1c}.dm .ch span.v{border-color:#1565c0;background:#e3f2fd;color:#0d47a1}
 .tile{position:relative}.tile.ed{outline:2px dashed #888}.edtag{position:absolute;top:4px;left:6px;font-size:16px}
 #lm{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px}
 #lm>div{background:var(--card);color:var(--ink);border-radius:16px;padding:14px;width:min(420px,100%);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
@@ -87,11 +96,21 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 <body>
 <div class="wrap">
  <div id="home">
+  <div id="stk">
   <div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><h1>مذكرة الرهانات اليومية</h1><div class="sub">جاهز. يُحفظ كل ما تكتبه تلقائياً. <span id="sv"></span></div></div><button class="btn" id="nmb">🏷 الأسماء</button><button class="btn p" id="ex">📤 تصدير</button></div>
   <div class="bar"><button class="btn" id="prev">→ السابق</button><input type="date" id="dt"><button class="btn" id="next">التالي ←</button><button class="btn" id="tod">اليوم</button></div>
   <div id="sr" style="margin-bottom:8px"><input id="sq" placeholder="🔍 ابحث عن جدول بالاسم أو الرقم… مثل fa" autocomplete="off"><div id="sl" class="hide"></div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="cnt" id="cnt"></div><button class="btn" id="mvd" style="margin:6px 0 10px">📅 نقل يوم</button><button class="btn" id="edb" style="margin:6px 0 10px">✏️ ترتيب المحاور</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div class="cnt" id="cnt"></div><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="dyb" style="margin:4px 0 6px">📋 اليومية</button><button class="btn" id="mvd" style="margin:4px 0 6px">📅 نقل يوم</button><button class="btn" id="edb" style="margin:4px 0 6px">✏️ ترتيب المحاور</button></span></div>
+  </div>
   <div id="grid"></div>
+ </div>
+<div id="dy" class="hide">
+  <div style="position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:6px">
+   <div class="top"><button class="btn" id="dyback">→ الجداول</button><b>📋 يومية المباريات</b></div>
+   <div class="bar"><button class="btn" id="dyp">→ السابق</button><input type="date" id="dyd"><button class="btn" id="dyn">التالي ←</button><button class="btn" id="dyt">اليوم</button></div>
+   <div class="cnt" id="dyc"></div>
+  </div>
+  <div id="dyl"></div>
  </div>
  <div id="view" class="hide">
   <div class="top"><button class="btn" id="back">→ الجداول</button><b id="vt"></b></div>
@@ -197,15 +216,15 @@ function home(){
  fixNames();
  $('dt').value=date;var R=rowsOf(date),g=$('grid'),c=0,skn=0;g.innerHTML='';
  buildGroups().forEach(function(G){if(!G.l.length&&!(G.miss&&G.miss.length)&&!editing)return;
-  var box=document.createElement('div');box.className='grp';box.style.setProperty('--gc',colorOf(G.t));var h=document.createElement('h3');h.textContent=G.t;box.appendChild(h);
-  if(!editing&&G.miss&&G.miss.length){var mn=document.createElement('div');mn.style.cssText='font-size:12px;color:#c62828;text-align:center;margin:-4px 0 8px';mn.textContent='لم أجد: '+G.miss.join('، ');box.appendChild(mn)}
+  var box=document.createElement('div');box.className='grp';box.style.setProperty('--gc',colorOf(G.t));var h=document.createElement('h3');var col=!editing&&lay.k&&lay.k[G.t];h.textContent=(col?'◂ ':'▾ ')+G.t;if(col)box.classList.add('cl');h.onclick=function(){if(editing)return;lay.k=lay.k||{};if(lay.k[G.t])delete lay.k[G.t];else lay.k[G.t]=1;persistLay();home()};box.appendChild(h);
+  if(!editing&&G.miss&&G.miss.length){var mn=document.createElement('div');mn.className='ms';mn.style.cssText='font-size:12px;color:#c62828;text-align:center;margin:-4px 0 8px';mn.textContent='لم أجد: '+G.miss.join('، ');box.appendChild(mn)}
   var gr=document.createElement('div');gr.className='grid';
   G.l.forEach(function(i){
    var r=R[i],b=document.createElement('button'),hs=filled(r);if(hs)c++;
    var sk=!hs&&r&&r.skip;b.className='tile'+(hs?' has':'')+(sk?' sk':'');b.setAttribute('data-i',i);
    b.innerHTML='<b>'+i+'</b><div class="nm"></div><div class="mt"></div><div class="od"></div>';
    b.children[1].textContent=nmOf(i);
-   if(hs){b.children[2].textContent=(r.a||'')+' × '+(r.b||'');b.children[3].textContent=[(r.ra||r.rb)?('⚽ '+(r.ra||'-')+' : '+(r.rb||'-')):'',r.t,r.o].filter(Boolean).join(' · ')}
+   if(hs){b.children[2].textContent=(r.a||'')+' × '+(r.b||'');var sv0=settle(r.t,r.ra,r.rb),mk0=sv0==='w'?' ✅':sv0==='l'?' ❌':sv0==='v'?' ↩️':'';b.children[3].textContent=[(r.ra||r.rb)?('⚽ '+(r.ra||'-')+' : '+(r.rb||'-')+mk0):'',r.t,r.o].filter(Boolean).join(' · ')}
    else if(sk){b.children[2].textContent='🚫 لا توقع اليوم';skn++}
    else{b.children[2].textContent='فارغ';b.className+=' em'}
    if(editing){b.className+=' ed';var tg=document.createElement('span');tg.className='edtag';tg.textContent='⇄';b.appendChild(tg);b.onclick=function(){moveDlg(i)}}else b.onclick=function(){open(i)};gr.appendChild(b)});
@@ -218,7 +237,7 @@ function open(i){
  var r=rowsOf(date)[i]||{};$('fn').value=nmOf(i);$('fa').value=r.a||'';$('fb').value=r.b||'';$('fo').value=r.o||'';$('ft').value=r.t||'';$('ra').value=r.ra||'';$('rb').value=r.rb||'';skUI();paintBoth();scrollTo(0,0);
 }
 function rd(){var R=rowsOf(date);return R[cur]||(R[cur]={})}
-[['fa','a'],['fb','b'],['fo','o'],['ft','t'],['ra','ra'],['rb','rb']].forEach(function(p){$(p[0]).oninput=function(){var r=rd();r[p[1]]=$(p[0]).value;if(filled(r)&&r.skip){delete r.skip;skUI()}persist(date)}});
+[['fa','a'],['fb','b'],['fo','o'],['ft','t'],['ra','ra'],['rb','rb']].forEach(function(p){$(p[0]).oninput=function(){var r=rd();r[p[1]]=$(p[0]).value;if(filled(r)&&r.skip){delete r.skip;skUI()}if(p[1]==='ra'||p[1]==='rb')spread(date,r);persist(date)}});
 function skUI(){var r=rowsOf(date)[cur]||{},on=!!r.skip&&!filled(r);$('sk').classList.toggle('on',on);$('sk').textContent=on?'✓ لا توقع اليوم (اضغط للإلغاء)':'🚫 لن أضع توقعاً اليوم'}
 $('sk').onclick=function(){var r=rd();if(r.skip&&!filled(r))delete r.skip;else{if(filled(r)&&!confirm('هذا الجدول فيه توقع. هل تمسحه وتضعه «لا توقع اليوم»؟'))return;delete r.a;delete r.b;delete r.o;delete r.t;delete r.ra;delete r.rb;r.skip=1;['fa','fb','fo','ft','ra','rb'].forEach(function(x){$(x).value=''});paintBoth()}persist(date);skUI()};
 $('fn').oninput=function(){names[cur]=$('fn').value;persistNames()};
@@ -260,6 +279,36 @@ function wa(all){var t=pack(all);$('exa').value=t;
  else{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
 $('wa1').onclick=function(){wa(false)};$('wa2').onclick=function(){wa(true)};
 /* نقل كل توقعات يوم إلى يوم آخر */
+
+/* ===== اليومية: كل مباراة مرة واحدة، والنتيجة تنتقل لكل الجداول ===== */
+function nk(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim()}
+function mkey(r){return nk(r.a)+'|'+nk(r.b)}
+function spread(d,src){var R=rowsOf(d),k=mkey(src);if(k==='|')return;Object.keys(R).forEach(function(i){var x=R[i];if(x===src||!x||mkey(x)!==k)return;x.ra=src.ra||'';x.rb=src.rb||''})}
+var dyd='';
+function dyDraw(){
+ var R=rowsOf(dyd),M={},ord=[];
+ Object.keys(R).forEach(function(i){var r=R[i];if(!r||!(r.a||r.b))return;var k=mkey(r);if(!M[k]){M[k]={a:r.a||'',b:r.b||'',rows:[]};ord.push(k)}M[k].rows.push({i:i,r:r})});
+ $('dyd').value=dyd;var box=$('dyl');box.innerHTML='';var done=0;
+ ord.forEach(function(k){var m=M[k],ra0='',rb0='';m.rows.forEach(function(x){if(!ra0&&x.r.ra)ra0=x.r.ra;if(!rb0&&x.r.rb)rb0=x.r.rb});
+  var c=document.createElement('div'),has=(ra0!==''&&rb0!=='');if(has)done++;c.className='dm '+(has?'dn':'nd');
+  var tt=document.createElement('div');tt.className='tt';
+  var t1=document.createElement('div');t1.className='tn2';t1.textContent=m.a||'—';var t2=document.createElement('div');t2.className='tn2';t2.textContent=m.b||'—';
+  var mid=document.createElement('div');mid.style.cssText='display:flex;align-items:center;gap:6px';
+  function inp(v){var e=document.createElement('input');e.className='rs';e.type='text';e.inputMode='numeric';e.value=v;return e}
+  var ia=inp(ra0),ib=inp(rb0),dash=document.createElement('b');dash.textContent='-';dash.style.fontSize='22px';mid.append(ia,dash,ib);
+  tt.append(t1,mid,t2);c.appendChild(tt);var ch=document.createElement('div');ch.className='ch';c.appendChild(ch);
+  function chips(){ch.innerHTML='';m.rows.forEach(function(x){var sv=settle(x.r.t,ia.value,ib.value),sp=document.createElement('span');sp.className=sv;sp.textContent=nmOf(x.i)+' · '+(x.r.t||'؟')+(sv==='w'?' ✅':sv==='l'?' ❌':sv==='v'?' ↩️':'');ch.appendChild(sp)})}
+  function save(){m.rows.forEach(function(x){x.r.ra=ia.value;x.r.rb=ib.value});persist(dyd);var h2=ia.value!==''&&ib.value!=='';c.className='dm '+(h2?'dn':'nd');chips();var n=0;box.querySelectorAll('.dm.dn').length;$('dyc').textContent=sumTxt()}
+  ia.oninput=save;ib.oninput=save;chips();box.appendChild(c)});
+ function sumTxt(){var a=box.querySelectorAll('.dm').length,b=box.querySelectorAll('.dm.dn').length;return 'مباريات هذا اليوم: '+a+' · بنتيجة: '+b+' · بدون نتيجة: '+(a-b)}
+ if(!ord.length){box.innerHTML='<div class="st" style="text-align:center;padding:24px">لا توجد مباريات في هذا اليوم.</div>'}
+ $('dyc').textContent=ord.length?sumTxt():'';
+}
+function dyOpen(){dyd=date;$('home').classList.add('hide');$('dy').classList.remove('hide');dyDraw();scrollTo(0,0)}
+$('dyb').onclick=dyOpen;
+$('dyback').onclick=function(){$('dy').classList.add('hide');$('home').classList.remove('hide');date=dyd;home()};
+$('dyp').onclick=function(){dyd=shift(dyd,-1);dyDraw()};$('dyn').onclick=function(){dyd=shift(dyd,1);dyDraw()};$('dyt').onclick=function(){dyd=iso(new Date());dyDraw()};
+$('dyd').onchange=function(){if($('dyd').value){dyd=$('dyd').value;dyDraw()}};
 $('mvd').onclick=function(){var old=$('mvm');if(old)old.remove();
  var m=document.createElement('div');m.id='mvm';m.style.cssText='position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);padding:16px;overflow:auto';
  var bx=document.createElement('div');bx.style.cssText='background:var(--card);color:var(--ink);border-radius:14px;padding:14px;max-width:520px;margin:auto';
